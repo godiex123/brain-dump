@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Brain Dump</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-dot"></span><span>Brain Dump</span></div>
+      <div class="quick-hint">
+        <div><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd></div>
+        <span>captura rápida</span>
+      </div>
+
+      <div class="section-label">Mi día</div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="dashboard"><span>🏠 Hoy</span></button>
+        <button class="nav-item" data-view="assistant"><span>🤖 Asistente</span></button>
+      </nav>
+
+      <div class="section-label">Proyectos</div>
+      <nav class="nav">
+        <button class="nav-item" data-view="projects"><span>🗂 Proyectos</span><span class="count" id="c-projects">0</span></button>
+      </nav>
+
+      <div class="section-label">Tareas</div>
+      <nav class="nav">
+        <button class="nav-item" data-view="inbox"><span>📥 Inbox</span><span class="count" id="c-inbox">0</span></button>
+        <button class="nav-item" data-view="today"><span>☀️ Hoy</span><span class="count" id="c-today">0</span></button>
+        <button class="nav-item" data-view="pending"><span>📋 Pendientes</span><span class="count" id="c-pending">0</span></button>
+        <button class="nav-item" data-view="idea"><span>💡 Ideas</span><span class="count" id="c-idea">0</span></button>
+        <button class="nav-item" data-view="done"><span>✓ Hecho</span><span class="count" id="c-done">0</span></button>
+      </nav>
+
+      <div class="section-label">Calendario</div>
+      <nav class="nav">
+        <button class="nav-item" data-view="calendar"><span>📅 Próximos</span><span class="count" id="c-events">0</span></button>
+      </nav>
+
+      <div class="search-box"><input type="text" id="search" placeholder="🔍 Buscar..."></div>
+      <div class="gcal-sidebar-badge" id="gcal-sidebar-badge" style="display:none;"></div>
+      <button class="config-btn" id="open-config">⚙ Configuración</button>
+    </aside>
+
+    <main class="main">
+      <!-- ===== VISTA: DASHBOARD HOY ===== -->
+      <section id="view-dashboard" class="view active">
+        <header class="main-header">
+          <h1 id="greeting">Hola</h1>
+          <p class="subtitle" id="dash-date"></p>
+        </header>
+
+        <div class="dash-actions">
+          <button class="action-card morning" id="btn-morning">
+            <div class="action-icon">☀️</div>
+            <div class="action-text">
+              <div class="action-title">Rutina de mañana</div>
+              <div class="action-sub" id="morning-status">Planifica el día</div>
+            </div>
+          </button>
+          <button class="action-card evening" id="btn-evening">
+            <div class="action-icon">🌙</div>
+            <div class="action-text">
+              <div class="action-title">Cierre del día</div>
+              <div class="action-sub" id="evening-status">Revisa cómo te fue</div>
+            </div>
+          </button>
+        </div>
+
+        <div id="dash-active-project" style="display:none;" class="dash-active-project">
+          <div class="dap-header">
+            <span id="dap-name"></span>
+            <span id="dap-deadline"></span>
+            <button class="btn-secondary" id="dap-go-btn">Ver proyecto →</button>
+          </div>
+          <div id="dap-progress"></div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="dash-card">
+            <h3>📅 Eventos de hoy</h3>
+            <div id="dash-events"></div>
+          </div>
+          <div class="dash-card">
+            <h3>☀️ Tareas de hoy</h3>
+            <div id="dash-tasks"></div>
+          </div>
+          <div class="dash-card">
+            <h3>📥 Inbox</h3>
+            <div id="dash-inbox-info"></div>
+          </div>
+          <div class="dash-card">
+            <h3>📋 Próximos</h3>
+            <div id="dash-upcoming"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== VISTA: TAREAS ===== -->
+      <section id="view-tasks" class="view">
+        <header class="main-header">
+          <h1 id="view-title">Inbox</h1>
+          <div class="add-bar">
+            <input type="text" id="quick-add" placeholder="+ Añadir (Enter para guardar, ✨ para usar IA)">
+            <button id="quick-add-ai" class="btn-primary">✨ IA</button>
+          </div>
+        </header>
+        <section class="items" id="items"></section>
+        <div class="empty" id="empty" style="display:none;"><p>Nada por aquí. Cabeza despejada. 🧠✨</p></div>
+      </section>
+
+      <!-- ===== VISTA: CALENDARIO ===== -->
+      <section id="view-calendar" class="view">
+        <header class="main-header">
+          <h1>Próximos eventos</h1>
+          <div class="add-bar">
+            <button class="btn-primary" id="new-event-btn">+ Nuevo evento</button>
+            <button class="btn-secondary" id="gcal-sync-btn" style="display:none;">↻ Sync Google</button>
+            <span class="gcal-pill" id="gcal-pill" style="display:none;"></span>
+          </div>
+        </header>
+        <section class="events-list" id="events-list"></section>
+        <div class="empty" id="events-empty" style="display:none;"><p>No hay eventos próximos.</p></div>
+      </section>
+
+      <!-- ===== VISTA: ASISTENTE ===== -->
+      <section id="view-assistant" class="view">
+        <header class="main-header">
+          <h1>🤖 Asistente</h1>
+          <div class="ai-actions">
+            <button class="btn-secondary" id="ai-summary-btn">📝 Resumen</button>
+            <button class="btn-secondary" id="ai-prio-btn">⚡ Priorizar</button>
+            <button class="btn-secondary" id="ai-clear-btn">🗑 Limpiar</button>
+          </div>
+        </header>
+        <div class="chat-container">
+          <div class="chat-messages" id="chat-messages"></div>
+          <div class="chat-input">
+            <input type="text" id="chat-input" placeholder="Pídeme algo: 'mueve la tarea de pagar luz a hoy', '¿qué tengo del trabajo?'">
+            <button class="btn-primary" id="chat-send">Enviar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== VISTA: PROYECTOS ===== -->
+      <section id="view-projects" class="view">
+        <header class="main-header">
+          <h1>🗂 Proyectos</h1>
+          <div class="add-bar">
+            <button class="btn-primary" id="new-project-btn">+ Nuevo proyecto</button>
+          </div>
+        </header>
+
+        <div id="project-detail" style="display:none;">
+          <div class="project-header-bar">
+            <div>
+              <h2 id="pd-name"></h2>
+              <div class="project-meta-row" id="pd-meta"></div>
+            </div>
+            <div class="project-header-actions">
+              <button class="btn-secondary" id="pd-summary-btn">🤖 Resumen IA</button>
+              <button class="btn-secondary" id="pd-add-task-btn">+ Tarea</button>
+              <button class="btn-secondary" id="pd-edit-btn">✎ Editar</button>
+              <button class="btn-secondary" id="pd-activate-btn"></button>
+            </div>
+          </div>
+          <div class="project-context-box" id="pd-context" style="display:none;"></div>
+          <div class="project-ai-add">
+            <input type="text" id="pd-ai-input" placeholder="Describe lo que necesitas y la IA lo descompone en tareas... (Enter)">
+            <button class="btn-primary" id="pd-ai-btn">✨ Descomponer</button>
+          </div>
+          <div class="pd-tabs">
+            <button class="pd-tab active" data-tab="pending">Pendientes <span id="pd-count-pending"></span></button>
+            <button class="pd-tab" data-tab="today">Hoy <span id="pd-count-today"></span></button>
+            <button class="pd-tab" data-tab="done">Completadas <span id="pd-count-done"></span></button>
+          </div>
+          <div id="pd-tasks"></div>
+        </div>
+
+        <div id="projects-list"></div>
+        <div class="empty" id="projects-empty" style="display:none;"><p>No hay proyectos. ¡Crea el primero!</p></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===== VISTA: PROYECTOS ===== -->
+
+  <!-- MODAL: PROYECTO -->
+  <div class="modal" id="project-modal">
+    <div class="modal-content modal-wide">
+      <div class="modal-header">
+        <h2 id="project-modal-title">Nuevo proyecto</h2>
+        <button class="close-btn" data-close>✕</button>
+      </div>
+      <div class="modal-body">
+        <label>Nombre *</label>
+        <input type="text" id="pm-name" placeholder="Sistema de inventario para RetailCo">
+
+        <div class="row">
+          <div>
+            <label>Cliente / Para quién</label>
+            <input type="text" id="pm-client" placeholder="Cliente interno / nombre empresa">
+          </div>
+          <div>
+            <label>Deadline</label>
+            <input type="date" id="pm-deadline">
+          </div>
+        </div>
+
+        <label>Objetivo (¿qué tiene que lograr?)</label>
+        <textarea id="pm-objective" rows="2" placeholder="Sistema web para gestionar stock, ventas y reportes de una tienda retail..."></textarea>
+
+        <label>Stack / Tecnologías</label>
+        <input type="text" id="pm-stack" placeholder="PHP, MySQL, Bootstrap, JS vanilla...">
+
+        <label>Descripción / Contexto para la IA</label>
+        <textarea id="pm-context" rows="4" placeholder="Pega aquí toda la info que quieras que la IA conozca: requerimientos, restricciones, estado actual, decisiones tomadas, lo que se..."></textarea>
+
+        <label>Estado</label>
+        <select id="pm-status">
+          <option value="active">Activo</option>
+          <option value="paused">Pausado</option>
+          <option value="done">Completado</option>
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" data-close>Cancelar</button>
+        <button class="btn-primary" id="pm-save">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TAREA DE PROYECTO -->
+  <div class="modal" id="project-task-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Agregar tarea al proyecto</h2>
+        <button class="close-btn" data-close>✕</button>
+      </div>
+      <div class="modal-body">
+        <label>Tarea *</label>
+        <input type="text" id="ptm-content" placeholder="¿Qué hay que hacer?">
+        <div class="row">
+          <div>
+            <label>Estado</label>
+            <select id="ptm-status">
+              <option value="inbox">Inbox</option>
+              <option value="today">Hoy</option>
+              <option value="pending">Pendiente</option>
+            </select>
+          </div>
+          <div>
+            <label>Prioridad</label>
+            <select id="ptm-priority">
+              <option value="0">Normal</option>
+              <option value="1">Alta</option>
+              <option value="2">Crítica</option>
+            </select>
+          </div>
+        </div>
+        <label>Fecha límite</label>
+        <input type="date" id="ptm-due">
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" data-close>Cancelar</button>
+        <button class="btn-primary" id="ptm-save">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RUTINA -->
+  <div class="modal" id="routine-modal">
+    <div class="modal-content modal-wide">
+      <div class="modal-header">
+        <h2 id="routine-title">Rutina</h2>
+        <button class="close-btn" data-close>✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="routine-ai" id="routine-ai-text">
+          <span class="spinner"></span> La IA está preparando tu rutina...
+        </div>
+
+        <div class="routine-section" id="routine-leftover" style="display:none;">
+          <h4>Quedó de ayer en "Hoy":</h4>
+          <div id="leftover-list"></div>
+        </div>
+
+        <div class="routine-section">
+          <h4>📥 Inbox para procesar (clic para mover a "Hoy"):</h4>
+          <div id="routine-inbox"></div>
+        </div>
+
+        <div class="routine-section">
+          <h4>✨ Añade algo nuevo:</h4>
+          <div class="add-bar">
+            <input type="text" id="routine-add" placeholder="Algo nuevo para hoy (con IA detecta tipo y fecha)">
+            <button class="btn-primary" id="routine-add-btn">+ Añadir</button>
+          </div>
+        </div>
+
+        <div class="routine-section" id="routine-completed" style="display:none;">
+          <h4>✓ Lo que completaste hoy:</h4>
+          <div id="completed-list"></div>
+        </div>
+
+        <div class="routine-section" id="routine-still" style="display:none;">
+          <h4>Sin completar (¿qué hacemos?):</h4>
+          <div id="still-list"></div>
+        </div>
+
+        <div class="routine-section" id="routine-journal" style="display:none;">
+          <h4>📝 Apunta una idea, aprendizaje o reflexión del día:</h4>
+          <textarea id="journal-input" rows="3" placeholder="¿Qué destacas de hoy? ¿Algo que aprendiste?"></textarea>
+          <button class="btn-secondary" id="journal-save">Guardar nota</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" data-close>Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EVENTO -->
+  <div class="modal" id="event-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="event-modal-title">Nuevo evento</h2>
+        <button class="close-btn" data-close>✕</button>
+      </div>
+      <div class="modal-body">
+        <label>Título *</label>
+        <input type="text" id="ev-title">
+        <div class="row">
+          <div><label>Fecha *</label><input type="date" id="ev-date"></div>
+          <div><label>Hora</label><input type="time" id="ev-time"></div>
+        </div>
+        <label>Ubicación</label><input type="text" id="ev-location">
+        <label>Notas</label><textarea id="ev-notes" rows="3"></textarea>
+        <label>Recordar antes (min)</label><input type="number" id="ev-reminder" value="60" min="0">
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" data-close>Cancelar</button>
+        <button class="btn-primary" id="ev-save">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIG -->
+  <div class="modal" id="config-modal">
+    <div class="modal-content">
+      <div class="modal-header"><h2>⚙ Configuración</h2><button class="close-btn" data-close>✕</button></div>
+      <div class="modal-body">
+        <label>API Key de Groq</label>
+        <input type="password" id="cfg-apikey" placeholder="gsk_...">
+        <div class="hint">Consíguela en console.groq.com/keys</div>
+        <div class="hint" id="cfg-keystatus"></div>
+
+        <label>Modelo</label>
+        <select id="cfg-model">
+          <option value="llama-3.1-8b-instant">llama-3.1-8b-instant (rápido)</option>
+          <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (preciso)</option>
+        </select>
+
+        <label>Recordatorio por defecto (min)</label>
+        <input type="number" id="cfg-reminder" min="0" value="60">
+
+        <div class="row">
+          <div>
+            <label>Rutina mañana</label>
+            <input type="time" id="cfg-morning" value="09:00">
+            <label class="checkbox-row"><input type="checkbox" id="cfg-morning-on" checked> Activa</label>
+          </div>
+          <div>
+            <label>Rutina cierre</label>
+            <input type="time" id="cfg-evening" value="18:00">
+            <label class="checkbox-row"><input type="checkbox" id="cfg-evening-on" checked> Activa</label>
+          </div>
+        </div>
+
+        <div class="config-divider">Google Calendar</div>
+        <div id="gcal-status-block">
+          <div class="gcal-status disconnected" id="gcal-badge">⚪ No conectado</div>
+          <div class="hint" id="gcal-last-sync"></div>
+        </div>
+        <div id="gcal-connect-block">
+          <button class="btn-gcal" id="cfg-gcal-connect">🔗 Conectar Google Calendar</button>
+          <div class="hint">Selecciona tu archivo <code>client_secret.json</code> descargado de Google Cloud Console.</div>
+        </div>
+        <div id="gcal-connected-block" style="display:none;">
+          <div class="row">
+            <button class="btn-secondary" id="cfg-gcal-sync">↻ Sincronizar ahora</button>
+            <button class="btn-danger" id="cfg-gcal-disconnect">Desconectar</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" data-close>Cancelar</button>
+        <button class="btn-primary" id="cfg-save">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="loader-overlay" id="loader" style="display:none;">
+    <div class="loader-box"><span class="spinner"></span><span id="loader-text">Procesando...</span></div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

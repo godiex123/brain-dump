@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Brain Dump</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Brain Dump</span>
+      </div>
+
+      <div class="quick-hint">
+        <div><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd></div>
+        <span>captura rápida</span>
+      </div>
+
+      <div class="section-label">Tareas</div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="inbox"><span>📥 Inbox</span><span class="count" id="c-inbox">0</span></button>
+        <button class="nav-item" data-view="today"><span>☀️ Hoy</span><span class="count" id="c-today">0</span></button>
+        <button class="nav-item" data-view="pending"><span>📋 Pendientes</span><span class="count" id="c-pending">0</span></button>
+        <button class="nav-item" data-view="idea"><span>💡 Ideas</span><span class="count" id="c-idea">0</span></button>
+        <button class="nav-item" data-view="done"><span>✓ Hecho</span><span class="count" id="c-done">0</span></button>
+      </nav>
+
+      <div class="section-label">Calendario</div>
+      <nav class="nav">
+        <button class="nav-item" data-view="calendar"><span>📅 Próximos</span><span class="count" id="c-events">0</span></button>
+      </nav>
+
+      <div class="section-label">IA</div>
+      <nav class="nav">
+        <button class="nav-item" data-view="assistant"><span>🤖 Asistente</span></button>
+      </nav>
+
+      <div class="search-box">
+        <input type="text" id="search" placeholder="🔍 Buscar...">
+      </div>
+      <button class="config-btn" id="open-config">⚙ Configuración</button>
+    </aside>
+
+    <main class="main">
+      <!-- VISTA DE TAREAS -->
+      <section id="view-tasks" class="view active">
+        <header class="main-header">
+          <h1 id="view-title">Inbox</h1>
+          <div class="add-bar">
+            <input type="text" id="quick-add" placeholder="+ Añadir (la IA detecta si es tarea, idea o evento)...">
+            <button id="quick-add-ai" class="btn-primary" title="Procesar con IA">✨ IA</button>
+          </div>
+          <div class="hint" id="add-hint">Enter guarda como item simple en la vista actual. Click en ✨ IA para que detecte tipo, fecha y hora.</div>
+        </header>
+        <section class="items" id="items"></section>
+        <div class="empty" id="empty" style="display:none;"><p>Nada por aquí. Cabeza despejada. 🧠✨</p></div>
+      </section>
+
+      <!-- VISTA DE CALENDARIO -->
+      <section id="view-calendar" class="view">
+        <header class="main-header">
+          <h1>Próximos eventos</h1>
+          <div class="add-bar">
+            <button class="btn-primary" id="new-event-btn">+ Nuevo evento</button>
+          </div>
+        </header>
+        <section class="events-list" id="events-list"></section>
+        <div class="empty" id="events-empty" style="display:none;"><p>No hay eventos próximos. ¡Disfruta!</p></div>
+      </section>
+
+      <!-- VISTA DE IA -->
+      <section id="view-assistant" class="view">
+        <header class="main-header">
+          <h1>🤖 Asistente</h1>
+          <div class="ai-actions">
+            <button class="btn-secondary" id="ai-summary-btn">📝 Resumen del día</button>
+            <button class="btn-secondary" id="ai-prio-btn">⚡ Priorizar mi Hoy</button>
+            <button class="btn-secondary" id="ai-clear-btn">🗑 Limpiar chat</button>
+          </div>
+        </header>
+        <div class="chat-container">
+          <div class="chat-messages" id="chat-messages"></div>
+          <div class="chat-input">
+            <input type="text" id="chat-input" placeholder="Pregúntame algo: ¿qué tengo pendiente del trabajo?">
+            <button class="btn-primary" id="chat-send">Enviar</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: NUEVO/EDITAR EVENTO -->
+  <div class="modal" id="event-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="event-modal-title">Nuevo evento</h2>
+        <button class="close-btn" data-close>✕</button>
+      </div>
+      <div class="modal-body">
+        <label>Título *</label>
+        <input type="text" id="ev-title" placeholder="Reunión con Juan / Examen de cálculo">
+        <div class="row">
+          <div>
+            <label>Fecha *</label>
+            <input type="date" id="ev-date">
+          </div>
+          <div>
+            <label>Hora</label>
+            <input type="time" id="ev-time">
+          </div>
+        </div>
+        <label>Ubicación</label>
+        <input type="text" id="ev-location" placeholder="Opcional">
+        <label>Notas</label>
+        <textarea id="ev-notes" rows="3" placeholder="Opcional"></textarea>
+        <label>Recordarme antes (minutos)</label>
+        <input type="number" id="ev-reminder" value="60" min="0">
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" data-close>Cancelar</button>
+        <button class="btn-primary" id="ev-save">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURACIÓN -->
+  <div class="modal" id="config-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>⚙ Configuración</h2>
+        <button class="close-btn" data-close>✕</button>
+      </div>
+      <div class="modal-body">
+        <label>API Key de Groq</label>
+        <input type="password" id="cfg-apikey" placeholder="gsk_...">
+        <div class="hint">Consíguela gratis en <a href="https://console.groq.com/keys" id="groq-link">console.groq.com/keys</a></div>
+        <div class="hint" id="cfg-keystatus"></div>
+
+        <label>Modelo</label>
+        <select id="cfg-model">
+          <option value="llama-3.1-8b-instant">llama-3.1-8b-instant (rápido)</option>
+          <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (preciso)</option>
+          <option value="mixtral-8x7b-32768">mixtral-8x7b-32768</option>
+        </select>
+
+        <label>Recordatorio por defecto (minutos antes del evento)</label>
+        <input type="number" id="cfg-reminder" min="0" value="60">
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" data-close>Cancelar</button>
+        <button class="btn-primary" id="cfg-save">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADER -->
+  <div class="loader-overlay" id="loader" style="display:none;">
+    <div class="loader-box"><span class="spinner"></span><span id="loader-text">Procesando...</span></div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

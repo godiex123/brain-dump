@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Captura rápida</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="quick">
+  <div class="quick-window">
+    <div class="quick-header">
+      <span>⚡ Captura rápida</span>
+      <span>Esc para cerrar</span>
+    </div>
+    <input type="text" id="quick-input" placeholder="¿Qué tienes en la cabeza?" autofocus>
+    <div class="quick-footer">
+      <span>Enter para guardar</span>
+      <select id="quick-tag">
+        <option value="inbox">📥 Inbox</option>
+        <option value="today">☀️ Hoy</option>
+        <option value="pending">📋 Pendiente</option>
+        <option value="idea">💡 Idea</option>
+      </select>
+    </div>
+  </div>
+
+  <script src="quick.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "name": "brain-dump",
+  "version": "2.0.0",
+  "description": "Tu asistente personal: tareas, eventos, IA con Groq",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:linux": "electron-builder --linux AppImage deb",
+    "build:win": "electron-builder --win nsis"
+  },
+  "author": "Tú",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.0.0"
+  },
+  "build": {
+    "appId": "com.tuusuario.braindump",
+    "productName": "Brain Dump",
+    "files": ["src/**/*", "assets/**/*"],
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "category": "Utility"
+    },
+    "win": { "target": "nsis" }
+  }
+}
