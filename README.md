@@ -1,8 +1,8 @@
-# Brain Dump 🧠 v3
+# Brain Dump 🧠 v1
 
 Tu asistente personal proactivo. Captura, organiza, planifica y cierra el día con IA.
 
-## Lo nuevo en v3
+## Lo nuevo en v1
 
 - **🏠 Dashboard "Hoy"** como pantalla principal, con saludo, estado del día y accesos a rutinas.
 - **☀️ Rutina de mañana** (9 AM): la IA te saluda, te muestra qué tienes, qué quedó de ayer, y te ayuda a planificar.
@@ -44,7 +44,7 @@ A las 6:00 PM (configurable):
 ## Instalación
 
 ```bash
-unzip brain-dump-v3.zip
+unzip brain-dump-v1.zip
 cd brain-dump
 npm install
 npm start
@@ -107,9 +107,7 @@ Tablas: `items`, `events`, `chat_history`, `journal`.
 
 ## Próximas fases
 
-- **Fase 2**: Google Calendar bidireccional (lee/escribe eventos).
-- **Fase 3**: Gmail (correos importantes → tareas; redactar respuestas).
-- **Fase 4**: Recordatorios proactivos extra (a media tarde si no hubo actividad, etc).
+- **Fase 2**: Recordatorios proactivos extra (a media tarde si no hubo actividad, etc).
 
 ## Hábitos recomendados
 

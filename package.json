@@ -1,6 +1,6 @@
 {
   "name": "brain-dump",
-  "version": "3.0.0",
+  "version": "1.0.0",
   "description": "Tu asistente personal proactivo: tareas, eventos, IA con function calling",
   "main": "src/main.js",
   "scripts": {
